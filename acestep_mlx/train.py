@@ -148,8 +148,7 @@ def train_resumable(a, files, model, optimizer, objective, null, mu, sigma, expo
             break
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
+def add_arguments(p):
     for key in ("checkpoint", "data", "output"):
         p.add_argument(key, type=Path)
     p.add_argument("--adapter", choices=["lora", "lokr"], default="lora")
@@ -165,7 +164,9 @@ def main():
     p.add_argument("--resume", type=Path, help="Resume from a completed step directory")
     p.add_argument("--save-every", type=int, default=100)
     p.add_argument("--chunk-seconds", type=float, default=5400)
-    a = p.parse_args()
+
+
+def run_from_args(p, a):
     if a.steps is not None and (a.steps < 1 or a.save_every < 1
             or not 0 < a.chunk_seconds <= 6000 or a.seed < 0 or a.adapter != "lora"
             or not (a.checkpoint / "model.safetensors").is_file()):
@@ -177,6 +178,12 @@ def main():
     if a.max_frames is not None and a.max_frames <= 0:
         p.error("max-frames must be positive")
     train(a)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    add_arguments(p)
+    run_from_args(p, p.parse_args())
 
 
 if __name__ == "__main__":

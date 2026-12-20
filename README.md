@@ -29,17 +29,56 @@ Same ACE-Step Base 2B checkpoint, prompt, seed, and inference settings. Both cli
 
 Training sources: music by Kevin MacLeod (Incompetech), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [track credits](docs/assets/adapter-demo/training-sources.json) and [render provenance](docs/assets/adapter-demo/provenance.json).
 
-## Start here
+## Quick start: installed CLI
 
-* **Check the trainer without downloading weights:** set up the MLX environment, then run the import and offline tests under [Install](<#install>).
-* **Train a small adapter:** follow [Install](<#install>) → [Prepare data](<#prepare-data>) → [Train](<#train>), starting with the cropped Base 2B smoke test.
-* **Reproduce the comparison:** see the [public-fixture reproduction guide](<docs/reproduce.md>).
+Use an Apple Silicon Mac running macOS 26 or later, [uv](https://docs.astral.sh/uv/),
+and FFmpeg on PATH. Install from a locally built wheel:
 
-No model weights or training audio are bundled. Upstream PyTorch inference, if used, runs in the upstream environment.
+```bash
+uv build
+uv tool install --python 3.12 dist/acestep_mlx_trainer-0.1.0-py3-none-any.whl
+acestep-mlx-trainer --help
+```
+
+Set a dedicated work directory on a volume with room for weights and outputs.
+`setup` without `--model` installs the pinned upstream source and its separate
+locked PyTorch environment, without fetching model weights. Select `base`,
+`xl_base`, or pass both flags to fetch both, plus the shared VAE and text
+encoder. Rerun the same command to retry an interrupted download; setup skips
+completed snapshots whose required files are still present.
+
+```bash
+export ACESTEP_WORK_ROOT="$HOME/ACE-Step work"
+acestep-mlx-trainer setup --model base
+```
+
+Before preprocessing, verify the model terms for your use and review the
+downloaded upstream model code. The model snapshots do not carry the trainer's
+MIT license. No weights or audio are bundled. Create a dataset JSON with the
+[pinned upstream LoRA tutorial](https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md);
+use absolute paths for audio in the dataset.
+
+```bash
+acestep-mlx-trainer preprocess --model base --dataset-json "$ACESTEP_WORK_ROOT/dataset.json" \
+  --output "$ACESTEP_WORK_ROOT/tensors-base"
+acestep-mlx-trainer train "$ACESTEP_WORK_ROOT/models/acestep-v15-base" \
+  "$ACESTEP_WORK_ROOT/tensors-base" "$ACESTEP_WORK_ROOT/run01" --epochs 1 --max-frames 259
+```
+
+Preprocessing runs offline after setup, in the upstream PyTorch environment.
+Training uses only the MLX tool environment and writes adapters to `run01/final/`.
+Use fresh output directories. For XL, preprocess with `--model xl_base` and
+train with `models/acestep-v15-xl-base` and the XL tensors; budget enough
+unified memory (the cropped XL smoke test uses `--memory-gib 24`). See
+`acestep-mlx-trainer train --help` for LoKr and resumable LoRA options.
+The commands also accept `--work-dir` in place of `ACESTEP_WORK_ROOT`.
+
+The following sections describe the manual repository workflow. For the public
+benchmark, see the [reproduction guide](<docs/reproduce.md>).
 
 ## Install
 
-Use an Apple Silicon Mac with enough free unified memory and disk space,
+Use an Apple Silicon Mac running macOS 26 or later with enough free unified memory and disk space,
 [uv](<https://docs.astral.sh/uv/>), and FFmpeg on PATH for upstream audio
 preprocessing. The commands use Python 3.12 and two separate environments:
 one for training without PyTorch, and one for preprocessing and reference

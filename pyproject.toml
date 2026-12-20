@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "acestep-mlx-trainer"
+version = "0.1.0"
+description = "Train ACE-Step 1.5 LoRA and LoKr adapters with MLX on Apple Silicon"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Operating System :: MacOS :: MacOS X",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mlx==0.30.6; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-metal==0.30.6; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "numpy==2.5.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "loguru==0.8.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "tqdm==4.70.1; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[project.urls]
+Repository = "https://github.com/itsuzef/acestep-mlx-trainer"
+
+[project.scripts]
+acestep-mlx-trainer = "acestep_mlx.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["acestep_mlx"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["acestep_mlx", "tests/test_cli.py", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build]
+exclude = ["**/__pycache__", "**/*.pyc"]

@@ -10,7 +10,6 @@ import json
 
 import mlx.core as mx
 import mlx.nn as nn
-from acestep.models.mlx.dit_model import MLXDiTDecoder
 
 
 def checkpoint_tensors(checkpoint: Path, accept):
@@ -33,6 +32,8 @@ def checkpoint_tensors(checkpoint: Path, accept):
 
 def load_decoder(checkpoint: Path, dtype=mx.float32):
     """Load the pinned 2B or XL decoder without torch or weight conversion on disk."""
+    from acestep.models.mlx.dit_model import MLXDiTDecoder
+
     config = SimpleNamespace(**json.loads((checkpoint / "config.json").read_text()))
     if config.model_type != "acestep" or not config.use_sliding_window:
         raise ValueError("Expected an ACE-Step decoder with its configured sliding window")
