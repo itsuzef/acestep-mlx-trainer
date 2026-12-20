@@ -1,14 +1,26 @@
-# acestep-mlx
+# acestep-mlx-trainer
 
-Train ACE-Step 1.5 Base 2B and XL Base adapters on Apple Silicon. The
-optimizer runs in MLX, not PyTorch. Upstream preprocessing and PyTorch
-inference still require the upstream environment. This repo does not
-distribute model weights or audio.
+Train ACE-Step 1.5 Base 2B and XL Base LoRA/LoKr adapters on Apple Silicon. Training runs in MLX without PyTorch; upstream preprocessing still needs PyTorch.
+
+| Model | Median training throughput vs. PyTorch MPS | Median startup to epoch 1 (MLX / MPS) |
+| -- | -- | -- |
+| Base 2B | 1.68× | 0.23 s / 4.72 s |
+| XL Base | 1.44× | 2.40 s / 9.41 s |
+
+One M4 Max; three matched full-length, 30-step runs per model and backend, with no other queue holder sampled. Startup excludes queue time and interpreter launch. The [technical report](<docs/report.md>) covers controlled numerical parity; these results do not measure audio quality.
+
+## Start here
+
+* **Check the trainer without downloading weights:** set up the MLX environment, then run the import and offline tests under [Install](<#install>).
+* **Train a small adapter:** follow [Install](<#install>) → [Prepare data](<#prepare-data>) → [Train](<#train>), starting with the cropped Base 2B smoke test.
+* **Reproduce the comparison:** see the [public-fixture reproduction guide](<docs/reproduce.md>).
+
+No model weights or audio are bundled. Upstream PyTorch inference, if used, runs in the upstream environment.
 
 ## Install
 
 Use an Apple Silicon Mac with enough free unified memory and disk space,
-[uv](https://docs.astral.sh/uv/), and FFmpeg on PATH for upstream audio
+[uv](<https://docs.astral.sh/uv/>), and FFmpeg on PATH for upstream audio
 preprocessing. The commands use Python 3.12 and two separate environments:
 one for training without PyTorch, and one for preprocessing and reference
 runs. Start a Bash shell from this repository's root:
@@ -58,12 +70,12 @@ Verify the trainer imports in the MLX-only environment (no weights needed):
 
 The unit tests check the LoRA and LoKr file formats, resume snapshots and
 benchmark log parsing on toy modules. The parity and adapter-loading checks
-in the [reproduction guide](docs/reproduce.md) need the downloaded weights.
+in the [reproduction guide](<docs/reproduce.md>) need the downloaded weights.
 
 ## Prepare data
 
-Provide audio you have rights to use. Follow the upstream [LoRA training
-tutorial](https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md)
+Provide audio you have rights to use. Follow the upstream [LoRA training](<https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md>)
+[tutorial](<https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md>)
 to curate a dataset JSON. Generate tensors with the same model variant you
 plan to train; do not reuse 2B conditioning tensors for XL. Example:
 
@@ -101,11 +113,11 @@ contains adapter weights only, not resumable optimizer state.
 
 ## Use the adapter
 
-- **Upstream PyTorch:** initialize the same checkpoint and device as usual,
+* **Upstream PyTorch:** initialize the same checkpoint and device as usual,
   then select the run's `final/` directory in ACE-Step's LoRA UI or call
   `handler.load_lora("/path/to/run01/final")`. Use the PyTorch diffusion
   backend in that UI. LoKr needs the upstream LyCORIS dependency.
-- **Native MLX:** load the same base decoder and apply the adapter before
+* **Native MLX:** load the same base decoder and apply the adapter before
   running the native ACE-Step sampler:
 
   ```python
@@ -113,7 +125,7 @@ contains adapter weights only, not resumable optimizer state.
   from acestep_mlx.training import load_decoder
   from acestep_mlx.adapter import load_adapter  # for LoKr: from acestep_mlx.lokr import load as load_adapter
   from acestep.models.mlx.dit_generate import mlx_generate_diffusion
-
+  
   decoder = load_decoder(Path("/path/to/models/acestep-v15-base"))
   decoder.eval()
   load_adapter(decoder, Path("/path/to/run01/final"))
@@ -124,10 +136,10 @@ contains adapter weights only, not resumable optimizer state.
 
 ## Reproduce the benchmark
 
-The [reproduction guide](docs/reproduce.md) builds the public ten-clip fixture,
+The [reproduction guide](<docs/reproduce.md>) builds the public ten-clip fixture,
 checks its audio hashes, runs full-frame parity, and reproduces the matched
 MLX/MPS benchmark using the same work directory. It needs no private data.
 
-See the [technical report](docs/report.md), [benchmark](docs/benchmark.md),
-and [prior-art review](docs/prior-art.md). This project is not affiliated with
-ACE-Step. Source code is [MIT](LICENSE); model terms are separate.
+See the [technical report](<docs/report.md>), [benchmark](<docs/benchmark.md>),
+and [prior-art review](<docs/prior-art.md>). This project is not affiliated with
+ACE-Step. Source code is [MIT](<LICENSE>); model terms are separate.
