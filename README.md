@@ -1,0 +1,133 @@
+# acestep-mlx
+
+Train ACE-Step 1.5 Base 2B and XL Base adapters on Apple Silicon. The
+optimizer runs in MLX, not PyTorch. Upstream preprocessing and PyTorch
+inference still require the upstream environment. This repo does not
+distribute model weights or audio.
+
+## Install
+
+Use an Apple Silicon Mac with enough free unified memory and disk space,
+[uv](https://docs.astral.sh/uv/), and FFmpeg on PATH for upstream audio
+preprocessing. The commands use Python 3.12 and two separate environments:
+one for training without PyTorch, and one for preprocessing and reference
+runs. Start a Bash shell from this repository's root:
+
+```bash
+ROOT="$PWD"
+export WORK="$HOME/acestep-work"  # choose a volume with space for weights and outputs
+mkdir -p "$WORK"/{sources,cache/tmp}
+export ACESTEP_WORK_ROOT="$WORK"
+REV=ca1e85fe9430179831e6bc6be790c332190a3866
+curl -fL "https://codeload.github.com/ace-step/ACE-Step-1.5/tar.gz/$REV" -o "$WORK/upstream.tar.gz"
+tar -xzf "$WORK/upstream.tar.gz" -C "$WORK"
+UP="$WORK/ACE-Step-1.5-$REV"
+uv venv --python 3.12 "$WORK/mlx-env"
+uv pip sync --python "$WORK/mlx-env/bin/python" "$ROOT/requirements-mlx.txt"
+(cd "$UP" && UV_PROJECT_ENVIRONMENT="$WORK/env/upstream" uv sync --locked --python 3.12)
+printf '%s\n' "$UP" > "$WORK/sources/upstream-path"
+export PYTHONPATH="$ROOT:$UP"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+```
+
+Download the original checkpoints with offline mode disabled for these commands. Choose Base 2B,
+XL Base, or both. Keep the exact directory names:
+
+```bash
+HF_HUB_OFFLINE=0 "$WORK/env/upstream/bin/hf" download ACE-Step/Ace-Step1.5 \
+  --revision 19671f406d603126926c1b7e2adc169acbcade22 \
+  --include 'vae/*' 'Qwen3-Embedding-0.6B/*' --local-dir "$WORK/models"
+HF_HUB_OFFLINE=0 "$WORK/env/upstream/bin/hf" download ACE-Step/acestep-v15-base \
+  --revision e432212fec32b8965a14ffa57ae653438d6abd14 \
+  --local-dir "$WORK/models/acestep-v15-base"
+HF_HUB_OFFLINE=0 "$WORK/env/upstream/bin/hf" download ACE-Step/acestep-v15-xl-base \
+  --revision 220c1166efbdd9583eafcb12eb160594bbfcb241 \
+  --local-dir "$WORK/models/acestep-v15-xl-base"
+```
+
+Review the official snapshot's model code before upstream preprocessing loads
+it. No model weights are included or redistributed. The pinned weight snapshots had no LICENSE file; the
+upstream **code** is MIT. Verify weight terms for your use independently.
+
+Verify the trainer imports in the MLX-only environment (no weights needed):
+
+```bash
+"$WORK/mlx-env/bin/python" -m acestep_mlx.train --help
+"$WORK/mlx-env/bin/python" -m unittest tests/test_offline.py
+```
+
+The unit tests check the LoRA and LoKr file formats, resume snapshots and
+benchmark log parsing on toy modules. The parity and adapter-loading checks
+in the [reproduction guide](docs/reproduce.md) need the downloaded weights.
+
+## Prepare data
+
+Provide audio you have rights to use. Follow the upstream [LoRA training
+tutorial](https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/docs/en/LoRA_Training_Tutorial.md)
+to curate a dataset JSON. Generate tensors with the same model variant you
+plan to train; do not reuse 2B conditioning tensors for XL. Example:
+
+```bash
+cd "$WORK"  # keep the tensor directory under the project safe root
+"$WORK/env/upstream/bin/python" -m acestep.training_v2.cli.train_fixed --preprocess \
+  --checkpoint-dir "$WORK/models" --model-variant base --device mps --precision bf16 \
+  --dataset-json "$WORK/dataset.json" --tensor-output "$WORK/tensors-pt" --max-duration 60
+"$WORK/env/upstream/bin/python" "$ROOT/scripts/n2_export_tensors.py" \
+  "$WORK/tensors-pt" "$WORK/tensors"
+```
+
+Use `--model-variant xl_base` for XL **preprocessing** and choose distinct
+paths for the XL tensors. Save only fresh output paths when switching models. The CPU conversion
+copies tensor values and dtypes, removes descriptive metadata, and writes
+safetensors. It is the last step that needs PyTorch before training.
+
+## Train
+
+```bash
+"$WORK/mlx-env/bin/python" -m acestep_mlx.train \
+  "$WORK/models/acestep-v15-base" "$WORK/tensors" "$WORK/run01" \
+  --epochs 1 --max-frames 259
+```
+
+This is a cropped smoke test, not the full-length benchmark. On a shared
+host, use its GPU scheduler and memory guards. Increase or remove the frame
+limit only if free memory permits.
+Use a new output directory per run. For XL pass the XL model directory and the
+tensors preprocessed for XL; set the MLX memory budget with `--memory-gib` (24
+GiB for the XL smoke-test protocol, besides other system memory). For LoKr add
+`--adapter lokr`; this supports only the fixed-factor, two-dense-factor
+LyCORIS subset, not every LyCORIS configuration. Each epoch and `final/`
+contains adapter weights only, not resumable optimizer state.
+
+## Use the adapter
+
+- **Upstream PyTorch:** initialize the same checkpoint and device as usual,
+  then select the run's `final/` directory in ACE-Step's LoRA UI or call
+  `handler.load_lora("/path/to/run01/final")`. Use the PyTorch diffusion
+  backend in that UI. LoKr needs the upstream LyCORIS dependency.
+- **Native MLX:** load the same base decoder and apply the adapter before
+  running the native ACE-Step sampler:
+
+  ```python
+  from pathlib import Path
+  from acestep_mlx.training import load_decoder
+  from acestep_mlx.adapter import load_adapter  # for LoKr: from acestep_mlx.lokr import load as load_adapter
+  from acestep.models.mlx.dit_generate import mlx_generate_diffusion
+
+  decoder = load_decoder(Path("/path/to/models/acestep-v15-base"))
+  decoder.eval()
+  load_adapter(decoder, Path("/path/to/run01/final"))
+  # Prepared arrays from ACE-Step's conditioning pipeline:
+  result = mlx_generate_diffusion(decoder, encoder_hidden_states_np,
+                                  context_latents_np, latent_shape, seed=42)
+  ```
+
+## Reproduce the benchmark
+
+The [reproduction guide](docs/reproduce.md) builds the public ten-clip fixture,
+checks its audio hashes, runs full-frame parity, and reproduces the matched
+MLX/MPS benchmark using the same work directory. It needs no private data.
+
+See the [technical report](docs/report.md), [benchmark](docs/benchmark.md),
+and [prior-art review](docs/prior-art.md). This project is not affiliated with
+ACE-Step. Source code is [MIT](LICENSE); model terms are separate.

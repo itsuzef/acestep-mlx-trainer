@@ -1,0 +1,5 @@
+mlx==0.30.6
+mlx-metal==0.30.6
+numpy==2.5.5
+loguru==0.8.0
+tqdm==4.70.1
