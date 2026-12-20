@@ -11,6 +11,18 @@ One M4 Max; three matched full-length, 30-step runs per model and backend, with 
 
 ## Adapter off / on demo
 
+
+**Adapter off**
+
+https://github.com/user-attachments/assets/dc1967fe-3cb7-46a1-80cd-1b7dab559d89
+
+**Adapter on**
+
+
+https://github.com/user-attachments/assets/c83f8b3e-486d-4bbf-a6a2-32a00108eda8
+
+
+
 [Adapter off (25-second WAV)](https://raw.githubusercontent.com/itsuzef/acestep-mlx-trainer/main/docs/assets/adapter-demo/adapter-off.wav) · [Adapter on (25-second WAV)](https://raw.githubusercontent.com/itsuzef/acestep-mlx-trainer/main/docs/assets/adapter-demo/adapter-on.wav)
 
 Same ACE-Step Base 2B checkpoint, prompt, seed, and inference settings. Both clips use ACE-Step’s PyTorch MPS inference. Only the MLX-trained LoRA adapter is switched off or on. This is not an audio-quality comparison between MLX and PyTorch.
