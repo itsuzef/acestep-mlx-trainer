@@ -1,0 +1,112 @@
+[
+  {
+    "isrc": "USUAN2600004",
+    "title": "The Britons",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Britons.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "00e766ef7a2635b1e7c116bfff794cb3485c17730ec26c114a9b3fb21d7a837d",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2500003",
+    "title": "Dentaneosuchus Hunt",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dentaneosuchus%20Hunt.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "9db6b36ce1f47769a4f3b5c36c4a06981dea0e7a8fa9d44d7d30ddf180760ace",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2500002",
+    "title": "Sauropod Spotting",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sauropod%20Spotting.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "d62bc20e3e9f97386ff7611d32f0e91936aaf2a218782cbca25e70caaf31b1b6",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2500001",
+    "title": "Cretaceous Dawn",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cretaceous%20Dawn.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "a3f7bc1b0e0947d9b2a00c4faaeec55c73458b13b97d7fcb5d20e830da6e9226",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2400001",
+    "title": "That Zen Moment",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/That%20Zen%20Moment.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "d796b819607ebb2b9c04a5b5a838d0e167ed66b765ecacf9423fb6c0953853dc",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2300012",
+    "title": "Sergio's Magic Dustbin",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sergio%27s%20Magic%20Dustbin.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "c7732bf0e41a419208359132d3f105f2e542157f7e5eeb52d26b722015c6140f",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2300011",
+    "title": "Mesmerizing Galaxy",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerizing%20Galaxy%20Loop.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "25470853676263801b044d22761e579a750db722aefbf1d8d48676f49f626184",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2300010",
+    "title": "Lord of the Rangs",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lord%20of%20the%20Rangs.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "4d778e867aaa95e6ffaafeed18230772904dc10d977f1b35d885421c227d41e6",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2300007",
+    "title": "Cloud Dancer",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cloud%20Dancer.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "d329666f15f516b8742532d9dc45309e2019cc1505d4636fdadb7bf6000a8d5c",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  },
+  {
+    "isrc": "USUAN2300006",
+    "title": "Brain Dance",
+    "creator": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Brain%20Dance.mp3",
+    "metadata": "https://incompetech.com/music/royalty-free/pieces.json",
+    "license_evidence": "https://incompetech.com/music/royalty-free/music.html",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "59daa6423c9d61238dd9c31f7139606267238b6e448dc42e12e0d6d77d663b8e",
+    "changes": "Training preprocess uses the first 60 seconds; source file unchanged."
+  }
+]

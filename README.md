@@ -9,13 +9,21 @@ Train ACE-Step 1.5 Base 2B and XL Base LoRA/LoKr adapters on Apple Silicon. Trai
 
 One M4 Max; three matched full-length, 30-step runs per model and backend, with no other queue holder sampled. Startup excludes queue time and interpreter launch. The [technical report](<docs/report.md>) covers controlled numerical parity; these results do not measure audio quality.
 
+## Adapter off / on demo
+
+[Adapter off (25-second WAV)](https://raw.githubusercontent.com/itsuzef/acestep-mlx-trainer/main/docs/assets/adapter-demo/adapter-off.wav) · [Adapter on (25-second WAV)](https://raw.githubusercontent.com/itsuzef/acestep-mlx-trainer/main/docs/assets/adapter-demo/adapter-on.wav)
+
+Same ACE-Step Base 2B checkpoint, prompt, seed, and inference settings. Both clips use ACE-Step’s PyTorch MPS inference. Only the MLX-trained LoRA adapter is switched off or on. This is not an audio-quality comparison between MLX and PyTorch.
+
+Training sources: music by Kevin MacLeod (Incompetech), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [track credits](docs/assets/adapter-demo/training-sources.json) and [render provenance](docs/assets/adapter-demo/provenance.json).
+
 ## Start here
 
 * **Check the trainer without downloading weights:** set up the MLX environment, then run the import and offline tests under [Install](<#install>).
 * **Train a small adapter:** follow [Install](<#install>) → [Prepare data](<#prepare-data>) → [Train](<#train>), starting with the cropped Base 2B smoke test.
 * **Reproduce the comparison:** see the [public-fixture reproduction guide](<docs/reproduce.md>).
 
-No model weights or audio are bundled. Upstream PyTorch inference, if used, runs in the upstream environment.
+No model weights or training audio are bundled. Upstream PyTorch inference, if used, runs in the upstream environment.
 
 ## Install
 

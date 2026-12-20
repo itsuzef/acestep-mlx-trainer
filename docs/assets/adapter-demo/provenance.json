@@ -1,0 +1,28 @@
+{
+  "model": "acestep-v15-base",
+  "model_revision": "e432212fec32b8965a14ffa57ae653438d6abd14",
+  "model_card": "https://huggingface.co/ACE-Step/acestep-v15-base/blob/e432212fec32b8965a14ffa57ae653438d6abd14/README.md",
+  "upstream_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "adapter": "MLX-trained LoRA; one epoch, 259-frame crop, ten CC BY 4.0 public Kevin MacLeod clips; attribution in training-sources.json",
+  "adapter_sha256": "ca931d70c371b79438a71b9984b7293228157ec1a4286f652d3e43ee632d45b1",
+  "prompt": "Bright instrumental analog synth groove, one bouncy staccato synth motif, steady synth bass and dry kick, sparse arrangement, no vocals",
+  "lyrics": "[Instrumental]",
+  "seed": 11729,
+  "bpm": 110,
+  "duration_s": 25,
+  "steps": 50,
+  "cfg": 7,
+  "shift": 1,
+  "sampler": "Euler ODE",
+  "backend": "upstream PyTorch MPS",
+  "loader": "AceStepHandler.load_lora",
+  "dcw": false,
+  "sample_rate_hz": 48000,
+  "frames": 1200000,
+  "rmse": 0.015697488797902143,
+  "files": {
+    "adapter-on.wav": "febb79179b12b71cf3a8e6172048ac96d24307bdec9eaf2e0bd6941592795d55",
+    "adapter-off.wav": "148470de66ce75ba4a0e94651d2bb9f1c6fc3429ff3d33c28af13f915140618e"
+  },
+  "scope": "Adapter off/on demonstration; no comparison of MLX and PyTorch audio quality."
+}
