@@ -1,0 +1,31 @@
+name: Publish 0.1.0 to PyPI
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  build-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 244e5a06ad9c4ab51aeeee159c3296ebca3ecfa8
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.11.27"
+          enable-cache: false
+      - name: Build and verify the release artifacts
+        run: |
+          uv build --python 3.12
+          sha256sum --check <<'HASHES'
+          ed9c7fc8a3a1ed078797ddb49f5b93197eec5d5d1a98a896b670ca53cb6bb15f  dist/acestep_mlx_trainer-0.1.0-py3-none-any.whl
+          b60b5266c63c2adc36dc133156082b44bdf0d45c6b3a4f74fe0ff160ae687bdd  dist/acestep_mlx_trainer-0.1.0.tar.gz
+          HASHES
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
